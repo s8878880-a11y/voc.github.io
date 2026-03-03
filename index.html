@@ -1,0 +1,2084 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VOC: COMEBACK · ТОРГОВАЯ ИМПЕРИЯ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #0a1a2a;
+            font-family: 'Segoe UI', 'Arial', system-ui, sans-serif;
+            overflow: hidden;
+        }
+
+        .screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            transition: opacity 1.2s cubic-bezier(0.85, 0, 0.15, 1);
+        }
+
+        /* ---- ЭКРАН 1: ABOBA STUDIO ---- */
+        #screen1 {
+            background: black;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 30;
+            opacity: 1;
+            pointer-events: none;
+        }
+        #screen1.hidden { opacity: 0; }
+        .aboba-container {
+            text-align: center;
+            animation: epicAboba 2.2s ease-out forwards;
+        }
+        .aboba {
+            color: white;
+            font-size: clamp(3rem, 18vw, 7rem);
+            font-weight: 900;
+            letter-spacing: 1.2rem;
+            text-transform: uppercase;
+            text-shadow: 0 0 30px rgba(255,255,255,0.8), 0 0 60px rgba(100,200,255,0.5);
+            animation: glitchText 2.2s infinite alternate;
+        }
+        .aboba-sub {
+            color: rgba(180,230,255,0.9);
+            font-size: 1.2rem;
+            letter-spacing: 0.8rem;
+            margin-top: 1rem;
+            text-transform: uppercase;
+            animation: fadeSub 2.2s forwards;
+        }
+        @keyframes epicAboba {
+            0% { opacity: 0; transform: scale(0.7) rotate(-5deg); filter: blur(10px); }
+            30% { opacity: 1; transform: scale(1.1) rotate(1deg); filter: blur(0); }
+            60% { transform: scale(1) rotate(0); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes glitchText {
+            0% { text-shadow: 3px 0 red, -3px 0 blue; }
+            20% { text-shadow: -3px 0 cyan, 3px 0 magenta; }
+            40% { text-shadow: 3px 0 yellow, -3px 0 green; }
+            60% { text-shadow: -3px 0 red, 3px 0 blue; }
+            80% { text-shadow: 3px 0 magenta, -3px 0 cyan; }
+            100% { text-shadow: 0 0 30px white, 0 0 60px blue; }
+        }
+        @keyframes fadeSub {
+            0% { opacity: 0; transform: translateY(20px); }
+            50% { opacity: 0; }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ---- ЭКРАН 2: ЗАГРУЗКА ---- */
+        #screen2 {
+            background: white;
+            z-index: 20;
+            opacity: 0;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        #screen2.visible {
+            opacity: 1;
+        }
+        .loading-image {
+            width: min(500px, 80vw);
+            height: auto;
+            border-radius: 30px;
+            animation: slowFloat 3s infinite alternate ease-in-out;
+            box-shadow: none;
+        }
+        @keyframes slowFloat {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-20px) rotate(1deg); }
+        }
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid #f0f0f0;
+            border-top: 6px solid #C8102E;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ---- ЭКРАН 3: ПРОЛОГ ---- */
+        #screenPrologue {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.9);
+            z-index: 25;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s;
+            backdrop-filter: blur(5px);
+        }
+        #screenPrologue.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .prologue-content {
+            max-width: 800px;
+            background: linear-gradient(145deg, #2a3f5a, #1a2a3a);
+            border: 3px solid #C8102E;
+            border-radius: 40px;
+            padding: 3rem;
+            color: white;
+            font-size: 1.3rem;
+            line-height: 1.6;
+            box-shadow: 0 0 70px rgba(200,16,46,0.4);
+        }
+        .prologue-dialog {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 30px;
+            border-left: 6px solid #ffaa00;
+        }
+        .prologue-dialog .jessie { color: #aaddaa; }
+        .prologue-dialog .walter { color: #ffd966; }
+        .prologue-nav {
+            display: flex;
+            gap: 20px;
+            justify-content: flex-end;
+            margin-top: 2rem;
+        }
+        .prologue-btn {
+            background: transparent;
+            border: 2px solid #C8102E;
+            color: white;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: 0.3s;
+        }
+        .prologue-btn:hover {
+            background: #C8102E;
+            transform: scale(1.05);
+        }
+
+        /* ---- ЭКРАН 4: ГЛАВНОЕ МЕНЮ ---- */
+        #screen3 {
+            z-index: 10;
+            opacity: 0;
+            background: black;
+            display: flex;
+            align-items: center;
+            padding-left: 5%;
+            color: white;
+        }
+        #screen3.visible {
+            opacity: 1;
+        }
+        .menu-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://avatars.mds.yandex.net/i?id=3d1d87c1317f5b7090e2967605334191_l-11389260-images-thumbs&n=13');
+            background-size: cover;
+            background-position: center 30%;
+            filter: brightness(0.45) saturate(1.3) blur(2px);
+            z-index: 1;
+        }
+        .menu-gradient {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #000000 0%, #000000 40%, rgba(0,0,0,0) 90%);
+            z-index: 2;
+        }
+        .menu-content {
+            position: relative;
+            z-index: 3;
+            max-width: 750px;
+            width: 90%;
+            padding: 2rem 0;
+        }
+        .menu-title {
+            font-size: clamp(2rem, 8vw, 4.5rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            line-height: 1.1;
+            margin-bottom: 2.5rem;
+            letter-spacing: 6px;
+        }
+        .menu-title .v { color: #C8102E; text-shadow: 0 0 15px #C8102E; }
+        .menu-title .o { color: #FFFFFF; text-shadow: 0 0 15px #FFFFFF; }
+        .menu-title .c { color: #003DA5; text-shadow: 0 0 15px #003DA5; }
+        .menu-title span:not(.v):not(.o):not(.c) { color: white; text-shadow: 0 0 15px rgba(255,200,100,0.8); }
+        .menu-title .sub {
+            display: block;
+            font-size: 1.4rem;
+            font-weight: 300;
+            letter-spacing: 8px;
+            color: #ffaa00;
+            margin-top: 5px;
+        }
+        .main-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .menu-btn {
+            background: transparent;
+            border: none;
+            font-size: clamp(1.5rem, 5vw, 2.4rem);
+            font-weight: 600;
+            text-align: left;
+            padding: 0.1rem 0.8rem 0.1rem 0;
+            cursor: pointer;
+            transition: transform 0.25s, text-shadow 0.25s;
+            color: white;
+            text-shadow: 0 0 10px rgba(255,200,100,0.9), 0 0 20px rgba(255,150,0,0.6);
+            letter-spacing: 2px;
+            transform-origin: left;
+        }
+        .menu-btn:hover {
+            transform: scale(1.05) translateX(8px);
+            text-shadow: 0 0 18px rgba(255,220,130,1), 0 0 35px rgba(255,170,70,0.9);
+        }
+
+        /* ---- ЭКРАН 5: ГЕЙМПЛЕЙ (ТОРГОВАЯ ИМПЕРИЯ) ---- */
+        #screen4 {
+            z-index: 40;
+            background: #1a4d8c;
+            opacity: 0;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        #screen4.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .game-hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 50;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            border: 2px solid #ffaa00;
+            backdrop-filter: blur(5px);
+            display: flex;
+            gap: 30px;
+            font-size: 1.2rem;
+            flex-wrap: wrap;
+            box-shadow: 0 0 30px rgba(255,170,0,0.3);
+        }
+        .hud-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .hud-item span {
+            color: #ffaa00;
+            font-weight: bold;
+        }
+
+        .mission-hud {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 50;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            border: 2px solid #4CAF50;
+            backdrop-filter: blur(5px);
+            max-width: 300px;
+        }
+
+        .compass-btn {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            z-index: 50;
+            background: rgba(0,0,0,0.7);
+            border: 3px solid #ffaa00;
+            color: white;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 30px rgba(255,170,0,0.5);
+            transition: 0.3s;
+        }
+        .compass-btn:hover {
+            transform: scale(1.1) rotate(360deg);
+            box-shadow: 0 0 50px #ffaa00;
+        }
+
+        .inventory-btn {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            z-index: 50;
+            background: rgba(0,0,0,0.7);
+            border: 3px solid #4CAF50;
+            color: white;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 30px rgba(76,175,80,0.5);
+            transition: 0.3s;
+        }
+        .inventory-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 50px #4CAF50;
+        }
+
+        .auction-btn {
+            position: absolute;
+            bottom: 30px;
+            left: 120px;
+            z-index: 50;
+            background: rgba(0,0,0,0.7);
+            border: 3px solid gold;
+            color: white;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 30px gold;
+            transition: 0.3s;
+        }
+        .auction-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 50px gold;
+        }
+
+        .missions-mobile-btn {
+            position: absolute;
+            bottom: 30px;
+            left: 210px;
+            z-index: 50;
+            background: rgba(0,0,0,0.7);
+            border: 3px solid #FFC107;
+            color: white;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 30px rgba(255,193,7,0.5);
+            transition: 0.3s;
+        }
+        .missions-mobile-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 50px #FFC107;
+        }
+
+        .save-btn {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+            z-index: 50;
+            background: rgba(0,0,0,0.7);
+            border: 3px solid #2196F3;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 30px rgba(33,150,243,0.5);
+            transition: 0.3s;
+        }
+        .save-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 50px #2196F3;
+        }
+
+        .mode-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 60;
+            background: rgba(0,0,0,0.7);
+            border: 2px solid #ffaa00;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+        .mode-toggle:hover {
+            background: #ffaa00;
+            color: black;
+        }
+
+        .back-to-menu {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.7);
+            border: 2px solid rgba(255,170,0,0.6);
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            z-index: 60;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+        }
+        .back-to-menu:hover {
+            border-color: white;
+            box-shadow: 0 0 30px rgba(255,170,0,0.7);
+        }
+
+        .day-night-indicator {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.5);
+            color: white;
+            padding: 0.5rem 2rem;
+            border-radius: 50px;
+            border: 1px solid #ffaa00;
+            backdrop-filter: blur(5px);
+            font-size: 1rem;
+            z-index: 60;
+        }
+
+        .game-canvas-wrapper {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: #1a4d8c;
+            image-rendering: crisp-edges;
+        }
+
+        /* Модалки */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s;
+        }
+        .modal.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(10px);
+        }
+        .modal-content {
+            position: relative;
+            background: linear-gradient(145deg, #2a3f5a, #1a2a3a);
+            border: 3px solid #ffaa00;
+            border-radius: 50px;
+            padding: 2.5rem;
+            width: 90%;
+            max-width: 1000px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 0 100px rgba(255,170,0,0.5);
+            animation: modalAppear 0.5s;
+            color: white;
+            z-index: 201;
+        }
+        @keyframes modalAppear {
+            from { transform: scale(0.8) translateY(-30px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #ffaa00;
+        }
+        .modal-header h2 {
+            font-size: 2rem;
+            color: #ffaa00;
+            text-shadow: 0 0 15px #ffaa00;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            color: #ffaa00;
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .close-modal:hover {
+            transform: scale(1.2);
+            color: white;
+        }
+
+        /* Торговля */
+        .trade-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .trade-column {
+            background: rgba(0,0,0,0.3);
+            border-radius: 30px;
+            padding: 1.5rem;
+            border: 1px solid #ffaa00;
+        }
+        .trade-column h3 {
+            color: #ffaa00;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-size: 1.3rem;
+        }
+        .trade-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            margin: 0.8rem 0;
+        }
+        .trade-btn {
+            background: #ffaa00;
+            border: none;
+            color: black;
+            padding: 0.4rem 1rem;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .trade-btn:hover {
+            background: #ffc34d;
+            transform: scale(1.05);
+            box-shadow: 0 0 20px #ffaa00;
+        }
+
+        /* АУКЦИОН */
+        .auction-container {
+            text-align: center;
+        }
+        .current-lot {
+            background: rgba(0,0,0,0.3);
+            border-radius: 40px;
+            padding: 2rem;
+            margin: 20px 0;
+            border: 2px solid gold;
+        }
+        .lot-item {
+            font-size: 2rem;
+            margin: 1rem 0;
+        }
+        .lot-price {
+            font-size: 2.5rem;
+            color: gold;
+            font-weight: bold;
+        }
+        .bid-controls {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+        .bid-btn {
+            background: gold;
+            border: none;
+            color: black;
+            font-size: 1.5rem;
+            padding: 1rem 3rem;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .bid-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px gold;
+        }
+        .auction-timer {
+            font-size: 1.5rem;
+            color: #ffaa00;
+        }
+        .auction-history {
+            background: rgba(0,0,0,0.2);
+            border-radius: 20px;
+            padding: 1rem;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        /* Миссии */
+        .missions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .mission-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 1.5rem;
+            border-left: 6px solid;
+            transition: 0.3s;
+        }
+        .mission-card.available { border-color: #4CAF50; }
+        .mission-card.active { border-color: #FFC107; }
+        .mission-card.completed { border-color: #9C27B0; opacity: 0.7; }
+        .mission-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .mission-desc {
+            color: #ccc;
+            margin-bottom: 1rem;
+        }
+        .mission-reward {
+            color: #ffaa00;
+            font-weight: bold;
+        }
+        .mission-btn {
+            background: #ffaa00;
+            border: none;
+            color: black;
+            padding: 0.5rem 1.5rem;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        .credit-note {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            color: rgba(255,255,255,0.2);
+            font-size: 0.7rem;
+            z-index: 99;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Все экраны -->
+    <div id="screen1" class="screen">
+        <div class="aboba-container">
+            <div class="aboba">ABOBA STUDIO</div>
+            <div class="aboba-sub">ПРЕДСТАВЛЯЕТ</div>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 2: ЗАГРУЗКА -->
+    <div id="screen2" class="screen">
+        <img class="loading-image" src="https://i.pinimg.com/736x/0c/41/01/0c41019d537f29b448f04612597d83d4.jpg" alt="VOC">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- ЭКРАН 3: ПРОЛОГ -->
+    <div id="screenPrologue" class="screen">
+        <div class="prologue-content">
+            <h2 style="color: #ffaa00; margin-bottom: 1rem;">⚓ Торговая площадь, 1620 год</h2>
+            <div class="prologue-dialog">
+                <p class="jessie">Джесси: "Уолтер! Смотри, какая огромная ярмарка! Здесь можно продать всё что угодно!"</p>
+                <p class="walter">"Да, Джесси. Это сердце нашей торговой империи. А вон там, с золотым шатром - аукционный дом!"</p>
+                <p class="jessie">"Аукцион? Это где цены взлетают до небес?"</p>
+                <p class="walter">"Именно. Иногда можно купить специи за бесценок, а иногда продать втридорога. Главное - вовремя сделать ставку."</p>
+            </div>
+            <div class="prologue-nav">
+                <button class="prologue-btn" id="skipPrologue">НАЧАТЬ ТОРГОВЛЮ →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 4: ГЛАВНОЕ МЕНЮ -->
+    <div id="screen3" class="screen">
+        <div class="menu-bg"></div>
+        <div class="menu-gradient"></div>
+        <div class="menu-content">
+            <div class="menu-title">
+                <span class="v">V</span><span class="o">O</span><span class="c">C</span><span>: COMEBACK</span>
+                <span class="sub">ТОРГОВАЯ ИМПЕРИЯ</span>
+            </div>
+            <div class="main-buttons">
+                <button class="menu-btn" id="playBtn">ИГРАТЬ</button>
+                <button class="menu-btn" id="charactersBtn">ПЕРСОНАЖИ</button>
+                <button class="menu-btn" id="settingsBtn">НАСТРОЙКИ</button>
+                <button class="menu-btn" id="exitBtn">ВЫХОД</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 5: ГЕЙМПЛЕЙ -->
+    <div id="screen4" class="screen">
+        <div class="game-hud">
+            <div class="hud-item">💰 <span id="moneyDisplay">200</span></div>
+            <div class="hud-item">📦 <span id="cargoDisplay">0</span>/20</div>
+            <div class="hud-item">❤️ <span id="healthDisplay">100</span></div>
+            <div class="hud-item">🏷️ <span id="reputationDisplay">0</span> репутация</div>
+            <div class="hud-item">🐱 <span id="nukoDisplay">0</span></div>
+        </div>
+        
+        <div class="mission-hud" id="missionHUD">
+            <div id="currentMissionText">⚓ Развивай торговлю</div>
+            <div id="missionProgress"></div>
+        </div>
+        
+        <div class="day-night-indicator" id="timeIndicator">☀️ ДЕНЬ</div>
+        <button class="back-to-menu" id="backToMenuBtn">← МЕНЮ</button>
+        <div class="mode-toggle" id="modeToggle">📱 Режим: Компьютер</div>
+        <div class="compass-btn" id="compassBtn">🧭</div>
+        <div class="inventory-btn" id="inventoryBtn">🎒</div>
+        <div class="auction-btn" id="auctionBtn">🏷️</div>
+        <div class="missions-mobile-btn" id="missionsMobileBtn">📋</div>
+        <div class="save-btn" id="saveBtn">💾</div>
+        
+        <div class="game-canvas-wrapper" id="canvasWrapper">
+            <canvas id="gameCanvas" width="1920" height="1080"></canvas>
+        </div>
+    </div>
+
+    <!-- МОДАЛ ПЕРСОНАЖЕЙ -->
+    <div class="modal" id="charactersModal">
+        <div class="modal-overlay" id="charactersOverlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✦ ТОРГОВАЯ ГИЛЬДИЯ ✦</h2>
+                <button class="close-modal" id="closeCharactersBtn">&times;</button>
+            </div>
+            <div class="characters-grid">
+                <div class="character-card"><div class="character-name">УОЛТЕР</div>Глава торговой империи. Умеет делать выгодные ставки.</div>
+                <div class="character-card"><div class="character-name">ДЖЕССИ</div>Помощник. Всегда знает, где самый дешёвый товар.</div>
+                <div class="character-card"><div class="character-name">СОЛ</div>Бухгалтер. Ведёт учёт всех сделок.</div>
+                <div class="character-card"><div class="character-name">АДОЛЬФ</div>Оценщик. Знает настоящую цену любой вещи.</div>
+                <div class="character-card"><div class="character-name">ХЕНДРИК</div>Логист. Организует доставку товаров.</div>
+                <div class="character-card"><div class="character-name">ФРИЦ</div>Продавец сладостей. Все любят его лавку.</div>
+                <div class="character-card"><div class="character-name">НУКО</div>Торговый кот. Приносит удачу в сделках.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛ ТОРГОВЛИ -->
+    <div class="modal" id="tradeModal">
+        <div class="modal-overlay" id="tradeOverlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🏪 ТОРГОВАЯ ПЛОЩАДЬ</h2>
+                <button class="close-modal" id="closeTradeBtn">&times;</button>
+            </div>
+            <div class="trade-container">
+                <div class="trade-column">
+                    <h3>ПРОДАТЬ</h3>
+                    <div class="trade-item"><span>🧀 Сыр (10💰)</span> <span id="cheeseAmount">0</span> <button class="trade-btn" id="sellCheese">Продать</button></div>
+                    <div class="trade-item"><span>🥩 Мясо (15💰)</span> <span id="meatAmount">0</span> <button class="trade-btn" id="sellMeat">Продать</button></div>
+                    <div class="trade-item"><span>🍞 Хлеб (5💰)</span> <span id="breadAmount">0</span> <button class="trade-btn" id="sellBread">Продать</button></div>
+                    <div class="trade-item"><span>🥥 Кокосы (12💰)</span> <span id="coconutSellAmount">0</span> <button class="trade-btn" id="sellCoconut">Продать</button></div>
+                    <div class="trade-item"><span>🌶️ Специи (8💰)</span> <span id="spiceSellAmount">0</span> <button class="trade-btn" id="sellSpice">Продать</button></div>
+                </div>
+                <div class="trade-column">
+                    <h3>КУПИТЬ</h3>
+                    <div class="trade-item"><span>🌶️ Специи (8💰)</span> <span id="spiceAmount">0</span> <button class="trade-btn" id="buySpice">Купить</button></div>
+                    <div class="trade-item"><span>🔫 Патроны (5💰)</span> <span id="ammoBuyAmount">0</span> <button class="trade-btn" id="buyAmmo">Купить</button></div>
+                    <div class="trade-item"><span>❤️ Аптечка (20💰)</span> <span id="medkitAmount">0</span> <button class="trade-btn" id="buyMedkit">Купить</button></div>
+                    <div class="trade-item"><span>🥥 Кокосы (10💰)</span> <span id="coconutBuyAmount">0</span> <button class="trade-btn" id="buyCoconut">Купить</button></div>
+                    <div class="trade-item"><span>🧀 Сыр (8💰)</span> <span id="cheeseBuyAmount">0</span> <button class="trade-btn" id="buyCheese">Купить</button></div>
+                </div>
+                <div class="trade-column">
+                    <h3>СПЕЦПРЕДЛОЖЕНИЯ</h3>
+                    <div class="trade-item"><span>🎁 Случайный товар</span> <span>???</span> <button class="trade-btn" id="buyMystery">Купить за 30💰</button></div>
+                    <div class="trade-item"><span>📦 Опт (5 сыров)</span> <span>45💰</span> <button class="trade-btn" id="buyBulk">Купить</button></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛ АУКЦИОНА -->
+    <div class="modal" id="auctionModal">
+        <div class="modal-overlay" id="auctionOverlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🏷️ АУКЦИОННЫЙ ДОМ</h2>
+                <button class="close-modal" id="closeAuctionBtn">&times;</button>
+            </div>
+            <div class="auction-container">
+                <div class="current-lot">
+                    <h3>ТЕКУЩИЙ ЛОТ</h3>
+                    <div class="lot-item" id="auctionItem">🌶️ Редкие специи</div>
+                    <div class="lot-price" id="auctionPrice">100💰</div>
+                    <div class="auction-timer" id="auctionTimer">⏰ 10с</div>
+                </div>
+                
+                <div class="bid-controls">
+                    <button class="bid-btn" id="bidBtn">СДЕЛАТЬ СТАВКУ</button>
+                    <button class="bid-btn" id="passBtn">ПРОПУСТИТЬ</button>
+                </div>
+                
+                <div class="auction-history" id="auctionHistory">
+                    <p>📝 История торгов:</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛ ИНВЕНТАРЯ -->
+    <div class="modal" id="inventoryModal">
+        <div class="modal-overlay" id="inventoryOverlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🎒 ИНВЕНТАРЬ (I)</h2>
+                <button class="close-modal" id="closeInventoryBtn">&times;</button>
+            </div>
+            <div class="trade-container">
+                <div class="trade-column">
+                    <h3>ТОВАРЫ</h3>
+                    <div class="trade-item">🧀 Сыр: <span id="invCheese">0</span></div>
+                    <div class="trade-item">🥩 Мясо: <span id="invMeat">0</span></div>
+                    <div class="trade-item">🍞 Хлеб: <span id="invBread">0</span></div>
+                    <div class="trade-item">🥥 Кокосы: <span id="invCoconut">0</span></div>
+                    <div class="trade-item">🌶️ Специи: <span id="invSpice">0</span></div>
+                </div>
+                <div class="trade-column">
+                    <h3>СНАРЯЖЕНИЕ</h3>
+                    <div class="trade-item">🔫 Патроны: <span id="invAmmo">0</span></div>
+                    <div class="trade-item">❤️ Аптечки: <span id="invMedkit">0</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛ МИССИЙ -->
+    <div class="modal" id="missionsModal">
+        <div class="modal-overlay" id="missionsOverlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚓ ТОРГОВЫЕ МИССИИ</h2>
+                <button class="close-modal" id="closeMissionsBtn">&times;</button>
+            </div>
+            <div class="missions-list" id="missionsList"></div>
+        </div>
+    </div>
+
+    <!-- МОДАЛ ДИАЛОГА -->
+    <div class="modal" id="dialogModal">
+        <div class="modal-overlay" id="dialogOverlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="dialogTitle">💬 РАЗГОВОР</h2>
+                <button class="close-modal" id="closeDialogBtn">&times;</button>
+            </div>
+            <div class="dialog-text" id="dialogText"></div>
+        </div>
+    </div>
+
+    <!-- МОДАЛ НАСТРОЕК -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-overlay" id="settingsOverlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ НАСТРОЙКИ</h2>
+                <button class="close-modal" id="closeSettingsBtn">&times;</button>
+            </div>
+            <div class="setting-item">
+                <div class="setting-label">🎮 РЕЖИМ УПРАВЛЕНИЯ</div>
+                <div class="mode-selector" id="modeSelector">
+                    <div class="mode-option active" data-mode="keyboard">💻 Компьютер (WASD)</div>
+                    <div class="mode-option" data-mode="touch">📱 Телефон (касание)</div>
+                </div>
+            </div>
+            <div class="setting-item">
+                <button class="trade-btn" id="resetSaveBtn">🔄 СБРОС СОХРАНЕНИЯ</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="credit-note">VOC: COMEBACK · ТОРГОВАЯ ИМПЕРИЯ · АУКЦИОНЫ И ПАЛАТКИ</div>
+
+    <script>
+        (function() {
+            // Элементы
+            const screen1 = document.getElementById('screen1');
+            const screen2 = document.getElementById('screen2');
+            const screenPrologue = document.getElementById('screenPrologue');
+            const screen3 = document.getElementById('screen3');
+            const screen4 = document.getElementById('screen4');
+            
+            const playBtn = document.getElementById('playBtn');
+            const charactersBtn = document.getElementById('charactersBtn');
+            const settingsBtn = document.getElementById('settingsBtn');
+            const exitBtn = document.getElementById('exitBtn');
+            const backToMenuBtn = document.getElementById('backToMenuBtn');
+            const skipPrologue = document.getElementById('skipPrologue');
+            const compassBtn = document.getElementById('compassBtn');
+            const inventoryBtn = document.getElementById('inventoryBtn');
+            const auctionBtn = document.getElementById('auctionBtn');
+            const missionsMobileBtn = document.getElementById('missionsMobileBtn');
+            const saveBtn = document.getElementById('saveBtn');
+            const modeToggle = document.getElementById('modeToggle');
+            
+            // Модалки
+            const charactersModal = document.getElementById('charactersModal');
+            const tradeModal = document.getElementById('tradeModal');
+            const auctionModal = document.getElementById('auctionModal');
+            const inventoryModal = document.getElementById('inventoryModal');
+            const missionsModal = document.getElementById('missionsModal');
+            const dialogModal = document.getElementById('dialogModal');
+            const settingsModal = document.getElementById('settingsModal');
+            
+            // Закрытие модалок
+            document.getElementById('closeCharactersBtn').addEventListener('click', () => charactersModal.classList.remove('visible'));
+            document.getElementById('charactersOverlay').addEventListener('click', () => charactersModal.classList.remove('visible'));
+            
+            document.getElementById('closeTradeBtn').addEventListener('click', () => tradeModal.classList.remove('visible'));
+            document.getElementById('tradeOverlay').addEventListener('click', () => tradeModal.classList.remove('visible'));
+            
+            document.getElementById('closeAuctionBtn').addEventListener('click', () => auctionModal.classList.remove('visible'));
+            document.getElementById('auctionOverlay').addEventListener('click', () => auctionModal.classList.remove('visible'));
+            
+            document.getElementById('closeInventoryBtn').addEventListener('click', () => inventoryModal.classList.remove('visible'));
+            document.getElementById('inventoryOverlay').addEventListener('click', () => inventoryModal.classList.remove('visible'));
+            
+            document.getElementById('closeMissionsBtn').addEventListener('click', () => missionsModal.classList.remove('visible'));
+            document.getElementById('missionsOverlay').addEventListener('click', () => missionsModal.classList.remove('visible'));
+            
+            document.getElementById('closeDialogBtn').addEventListener('click', () => dialogModal.classList.remove('visible'));
+            document.getElementById('dialogOverlay').addEventListener('click', () => dialogModal.classList.remove('visible'));
+            
+            document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.remove('visible'));
+            document.getElementById('settingsOverlay').addEventListener('click', () => settingsModal.classList.remove('visible'));
+
+            // Режим управления
+            let controlMode = 'keyboard';
+            const modeOptions = document.querySelectorAll('.mode-option');
+            modeOptions.forEach(opt => {
+                opt.addEventListener('click', () => {
+                    modeOptions.forEach(o => o.classList.remove('active'));
+                    opt.classList.add('active');
+                    controlMode = opt.dataset.mode;
+                    modeToggle.textContent = controlMode === 'keyboard' ? '📱 Режим: Компьютер' : '💻 Режим: Телефон';
+                    
+                    missionsMobileBtn.style.display = controlMode === 'touch' ? 'flex' : 'none';
+                });
+            });
+
+            // ========== ПОСЛЕДОВАТЕЛЬНОСТЬ ЗАПУСКА ==========
+            setTimeout(() => {
+                screen1.classList.add('hidden');
+                screen2.classList.add('visible');
+            }, 2200);
+
+            setTimeout(() => {
+                screen2.classList.remove('visible');
+                screen3.classList.add('visible');
+            }, 6000);
+
+            // ========== СОХРАНЕНИЕ ==========
+            function saveGame() {
+                const saveData = {
+                    money: playerMoney,
+                    cargo: playerCargo,
+                    health: playerHealth,
+                    ammo: playerAmmo,
+                    reputation: playerReputation,
+                    position: { x: player.x, y: player.y },
+                    missions: missions,
+                    timeOfDay: timeOfDay,
+                    timeCycle: timeCycle,
+                    nukoFollowing: nukoFollowing
+                };
+                localStorage.setItem('vocSave', JSON.stringify(saveData));
+                showDialog('💾 СОХРАНЕНО', 'Игра сохранена!');
+            }
+
+            function loadGame() {
+                const save = localStorage.getItem('vocSave');
+                if (save) {
+                    const data = JSON.parse(save);
+                    playerMoney = data.money || 200;
+                    playerCargo = data.cargo || { cheese: 5, meat: 3, bread: 10, spices: 2, ammo: 30, medkits: 1, coconuts: 0 };
+                    playerHealth = data.health || 100;
+                    playerAmmo = data.ammo || 30;
+                    playerReputation = data.reputation || 0;
+                    nukoFollowing = data.nukoFollowing || false;
+                    if (data.position) {
+                        player.x = data.position.x;
+                        player.y = data.position.y;
+                        player.targetX = data.position.x;
+                        player.targetY = data.position.y;
+                    }
+                    missions = data.missions || missions;
+                    timeOfDay = data.timeOfDay || 'day';
+                    timeCycle = data.timeCycle || 0;
+                    
+                    const active = missions.find(m => m.status === 'active');
+                    if (active) activeMission = active.id;
+                    
+                    updateHUD();
+                    updateTradeUI();
+                    updateInventoryUI();
+                }
+            }
+
+            document.getElementById('resetSaveBtn').addEventListener('click', () => {
+                localStorage.removeItem('vocSave');
+                showDialog('🔄 СБРОС', 'Сохранение удалено');
+            });
+
+            saveBtn.addEventListener('click', saveGame);
+
+            // ========== ИГРОВЫЕ ПЕРЕМЕННЫЕ ==========
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            const wrapper = document.getElementById('canvasWrapper');
+            
+            // Ресурсы игрока
+            let playerMoney = 200;
+            let playerHealth = 100;
+            let playerAmmo = 30;
+            let playerReputation = 0;
+            let playerCargo = {
+                cheese: 5, meat: 3, bread: 10,
+                spices: 2, ammo: 30, medkits: 1, coconuts: 0
+            };
+            const MAX_CARGO = 20;
+            
+            // Позиция игрока
+            let player = {
+                x: 1500,
+                y: 1000,
+                targetX: 1500,
+                targetY: 1000,
+                speed: 5
+            };
+            
+            // Камера
+            let camera = {
+                x: 0,
+                y: 0,
+                width: canvas.width,
+                height: canvas.height
+            };
+            
+            // Мир
+            const WORLD = {
+                minX: 0,
+                maxX: 3500,
+                minY: 0,
+                maxY: 2500
+            };
+            
+            // Остров
+            const ISLAND = {
+                x: 100,
+                y: 100,
+                width: 3200,
+                height: 2200,
+                color: '#2E8B57'
+            };
+            
+            // ПОРТ (в океане, касается острова)
+            const PORT = {
+                x: 1300,
+                y: 800,
+                width: 400,
+                height: 250,
+                color: '#8B5A2B',
+                dockX: 1500,
+                dockY: 850
+            };
+            
+            // Флаг Нидерландов (вместо корабля)
+            const DUTCH_FLAG = {
+                x: 1600,
+                y: 750,
+                width: 80,
+                height: 120
+            };
+            
+            // ТОРГОВАЯ ПЛОЩАДЬ (ОГРОМНАЯ!)
+            const MARKET = {
+                x: 2000,
+                y: 1000,
+                width: 700,
+                height: 500,
+                color: '#DEB887'
+            };
+            
+            // Палатки на площади
+            let tents = [];
+            for (let i = 0; i < 15; i++) {
+                tents.push({
+                    x: MARKET.x + 50 + Math.random() * 600,
+                    y: MARKET.y + 50 + Math.random() * 400,
+                    color: ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7'][Math.floor(Math.random() * 5)]
+                });
+            }
+            
+            // Зона пиратов
+            const PIRATE_ZONE = {
+                x: 300,
+                y: 900,
+                width: 400,
+                height: 400
+            };
+            
+            // Дома
+            let houses = [
+                { x: 500, y: 400, color: '#A0522D', windows: 2 },
+                { x: 600, y: 650, color: '#8B4513', windows: 3 },
+                { x: 800, y: 300, color: '#CD853F', windows: 2 },
+                { x: 1000, y: 550, color: '#DEB887', windows: 4 },
+                { x: 1100, y: 350, color: '#D2691E', windows: 2 },
+                { x: 300, y: 550, color: '#8B5A2B', windows: 3 },
+                { x: 700, y: 750, color: '#A0522D', windows: 2 },
+                { x: 900, y: 450, color: '#8B4513', windows: 3 },
+                { x: 1200, y: 450, color: '#CD853F', windows: 2 },
+                { x: 400, y: 900, color: '#DEB887', windows: 3 }
+            ];
+            
+            // Жители
+            let villagers = [];
+            for (let i = 0; i < 30; i++) {
+                let house = houses[Math.floor(Math.random() * houses.length)];
+                villagers.push({
+                    id: `villager${i}`,
+                    name: ['Ян', 'Питер', 'Клаас', 'Герт', 'Мария', 'Анна', 'Лена', 'Фрида', 'Хенк', 'Дирк', 'Томас', 'Катарина'][Math.floor(Math.random() * 12)],
+                    x: MARKET.x + 100 + Math.random() * 500,
+                    y: MARKET.y + 100 + Math.random() * 300,
+                    homeX: MARKET.x + 100 + Math.random() * 500,
+                    homeY: MARKET.y + 100 + Math.random() * 300,
+                    dialog: [
+                        'Заходи на площадь! Лучшие цены!',
+                        'У меня самые свежие специи!',
+                        'Аукцион сегодня будет жарким!',
+                        'Слышал, цены на сыр растут!',
+                        'Торгуйся, не стесняйся!',
+                        'Нуко опять стащил монету...',
+                        'Репутация решает всё в торговле!'
+                    ][Math.floor(Math.random() * 7)],
+                    speed: 0.5 + Math.random(),
+                    walkTimer: 0,
+                    targetX: 0,
+                    targetY: 0
+                });
+            }
+            
+            // Торговцы (отдельно)
+            let merchants = [];
+            for (let i = 0; i < 10; i++) {
+                merchants.push({
+                    id: `merchant${i}`,
+                    name: ['Купец', 'Торговец', 'Лавочник', 'Продавец'][Math.floor(Math.random() * 4)],
+                    x: MARKET.x + 150 + Math.random() * 400,
+                    y: MARKET.y + 150 + Math.random() * 200,
+                    dialog: 'Заходи, выбирай!'
+                });
+            }
+            
+            // Команда
+            let crew = [
+                { id: 'walter', name: 'Уолтер', x: 1550, y: 870, dialog: 'Уолтер: "Идём на площадь, там выгодные сделки!"', walking: true, homeX: 1550, homeY: 870 },
+                { id: 'jessie', name: 'Джесси', x: 1580, y: 880, dialog: 'Джесси: "Я хочу купить всё!"', walking: true, homeX: 1580, homeY: 880 },
+                { id: 'sol', name: 'Сол', x: 1520, y: 830, dialog: 'Сол: "Записываю все цены в дневник..."', walking: true, homeX: 1520, homeY: 830 },
+                { id: 'adolf', name: 'Адольф', x: 1620, y: 840, dialog: 'Адольф: "Специи сегодня подешевели."', walking: true, homeX: 1620, homeY: 840 },
+                { id: 'hendrik', name: 'Хендрик', x: 1490, y: 890, dialog: 'Хендрик: "Тачка для товаров готова!"', walking: true, homeX: 1490, homeY: 890 },
+                { id: 'fritz', name: 'Фриц', x: 1560, y: 820, dialog: 'Фриц: "Попробуй мои сладости!"', walking: true, homeX: 1560, homeY: 820 }
+            ];
+            
+            // Нуко
+            let nuko = {
+                id: 'nuko',
+                name: 'Нуко',
+                x: 1530,
+                y: 860,
+                following: false,
+                stolenToday: 0,
+                dialog: 'Нуко: "Мяу... (приносит удачу в торговле)"'
+            };
+            let nukoFollowing = false;
+            
+            // Пираты (меньше, но опаснее)
+            let pirates = [
+                { id: 'jan', name: 'Ян', x: 350, y: 950, homeX: 350, homeY: 950, health: 70, hostile: true, dialog: 'Ян: "Гони товары!"' },
+                { id: 'gert', name: 'Герт', x: 450, y: 1000, homeX: 450, homeY: 1000, health: 70, hostile: true, dialog: 'Герт: "Специи мне!"' },
+            ];
+            
+            // Частицы
+            let particles = [];
+            
+            // ========== АУКЦИОН (НОВАЯ МЕХАНИКА!) ==========
+            let auction = {
+                active: false,
+                currentItem: '🌶️ Редкие специи',
+                currentPrice: 50,
+                timer: 0,
+                maxTimer: 300,
+                itemType: 'spices',
+                bidder: 'никто',
+                history: []
+            };
+            
+            function startAuction() {
+                const items = [
+                    { name: '🌶️ Редкие специи', type: 'spices', base: 50 },
+                    { name: '🥥 Золотые кокосы', type: 'coconuts', base: 80 },
+                    { name: '🧀 Сырный рулон', type: 'cheese', base: 40 },
+                    { name: '🐱 Нуко (шутка)', type: 'joke', base: 1000 },
+                    { name: '⚓ Карта сокровищ', type: 'map', base: 200 }
+                ];
+                const lot = items[Math.floor(Math.random() * items.length)];
+                
+                auction.active = true;
+                auction.currentItem = lot.name;
+                auction.itemType = lot.type;
+                auction.currentPrice = lot.base;
+                auction.timer = auction.maxTimer;
+                auction.bidder = 'никто';
+                
+                document.getElementById('auctionItem').textContent = auction.currentItem;
+                document.getElementById('auctionPrice').textContent = auction.currentPrice + '💰';
+                
+                auction.history.push(`📢 Старт: ${auction.currentItem} за ${auction.currentPrice}💰`);
+                updateAuctionHistory();
+            }
+            
+            function updateAuction() {
+                if (!auction.active) return;
+                
+                auction.timer--;
+                document.getElementById('auctionTimer').textContent = `⏰ ${Math.ceil(auction.timer / 30)}с`;
+                
+                if (auction.timer <= 0) {
+                    // Аукцион завершён
+                    if (auction.bidder === 'игрок') {
+                        // Игрок выиграл
+                        if (auction.itemType === 'spices') playerCargo.spices += 3;
+                        else if (auction.itemType === 'coconuts') playerCargo.coconuts += 2;
+                        else if (auction.itemType === 'cheese') playerCargo.cheese += 5;
+                        else if (auction.itemType === 'joke') {
+                            showDialog('😄 Шутка удалась!', 'Нуко довольно мурлычет. Ты получил +10 репутации!');
+                            playerReputation += 10;
+                        } else if (auction.itemType === 'map') {
+                            showDialog('🗺️ Карта сокровищ', 'Ты нашёл клад! +200💰');
+                            playerMoney += 200;
+                        }
+                        
+                        auction.history.push(`✅ Ты выиграл лот за ${auction.currentPrice}💰!`);
+                    } else {
+                        auction.history.push(`❌ Лот ушёл другому за ${auction.currentPrice}💰`);
+                    }
+                    
+                    updateHUD();
+                    updateInventoryUI();
+                    auction.active = false;
+                }
+            }
+            
+            function placeBid() {
+                if (!auction.active) {
+                    startAuction();
+                    return;
+                }
+                
+                let bidIncrease = Math.floor(auction.currentPrice * 0.2) + 10;
+                let newPrice = auction.currentPrice + bidIncrease;
+                
+                if (playerMoney >= newPrice) {
+                    playerMoney -= newPrice;
+                    auction.currentPrice = newPrice;
+                    auction.bidder = 'игрок';
+                    auction.timer = auction.maxTimer; // Сброс таймера
+                    
+                    document.getElementById('auctionPrice').textContent = auction.currentPrice + '💰';
+                    auction.history.push(`💰 Ты поднял цену до ${newPrice}💰`);
+                    
+                    // Шанс, что другой покупатель перебьёт
+                    if (Math.random() < 0.3 && playerReputation < 50) {
+                        auction.bidder = 'другой';
+                        auction.currentPrice += bidIncrease;
+                        auction.history.push(`👤 Другой покупатель перебил: ${auction.currentPrice}💰`);
+                    }
+                } else {
+                    showDialog('💸 Не хватает монет!', 'Заработай больше на торговой площади.');
+                }
+                
+                updateAuctionHistory();
+                updateHUD();
+            }
+            
+            function updateAuctionHistory() {
+                const historyDiv = document.getElementById('auctionHistory');
+                historyDiv.innerHTML = '<p>📝 История торгов:</p>' + 
+                    auction.history.slice(-5).map(h => `<p>• ${h}</p>`).join('');
+            }
+            
+            // ========== МИССИИ ==========
+            let missions = [
+                { id: 1, title: '💰 Первая сделка', desc: 'Продай 5 сыров на площади', 
+                  reward: 50, progress: 0, target: 5, type: 'sell', status: 'available' },
+                { id: 2, title: '📈 Спекулянт', desc: 'Купи 3 специи и перепродай', 
+                  reward: 80, progress: 0, target: 3, type: 'resell', status: 'available' },
+                { id: 3, title: '🏷️ Аукцион', desc: 'Выиграй 3 лота на аукционе', 
+                  reward: 150, progress: 0, target: 3, type: 'auction', status: 'available' },
+                { id: 4, title: '🤝 Репутация', desc: 'Достигни 50 репутации', 
+                  reward: 200, progress: 0, target: 50, type: 'reputation', status: 'available' },
+                { id: 5, title: '🐱 Нуко-помощник', desc: 'Погладь Нуко 10 раз', 
+                  reward: 100, progress: 0, target: 10, type: 'nuko', status: 'available' },
+                { id: 6, title: '👥 Гильдия', desc: 'Поговори со всеми торговцами', 
+                  reward: 150, progress: 0, target: 10, type: 'talk', status: 'available', talked: {} },
+                { id: 7, title: '💼 Торговый магнат', desc: 'Заработай 1000 монет', 
+                  reward: 300, progress: 0, target: 1000, type: 'money', status: 'available' }
+            ];
+            
+            let activeMission = null;
+            let auctionWins = 0;
+            
+            function updateMissions() {
+                if (activeMission) {
+                    let mission = missions.find(m => m.id === activeMission);
+                    if (mission) {
+                        document.getElementById('currentMissionText').innerHTML = `⚓ ${mission.title}<br>${mission.progress}/${mission.target}`;
+                        
+                        if (mission.type === 'money') {
+                            mission.progress = playerMoney;
+                        } else if (mission.type === 'reputation') {
+                            mission.progress = playerReputation;
+                        }
+                        
+                        if (mission.progress >= mission.target) {
+                            playerMoney += mission.reward;
+                            playerReputation += 10;
+                            showDialog('✅ МИССИЯ ВЫПОЛНЕНА', `Получено ${mission.reward} монет! +10 репутации`);
+                            mission.status = 'completed';
+                            activeMission = null;
+                            document.getElementById('currentMissionText').innerHTML = '⚓ Развивай торговлю';
+                            updateHUD();
+                        }
+                    }
+                }
+            }
+            
+            // ========== ОБНОВЛЕНИЯ ==========
+            function updateHUD() {
+                document.getElementById('moneyDisplay').textContent = playerMoney;
+                let totalCargo = playerCargo.cheese + playerCargo.meat + playerCargo.bread + playerCargo.spices + playerCargo.coconuts;
+                document.getElementById('cargoDisplay').textContent = totalCargo + '/' + MAX_CARGO;
+                document.getElementById('healthDisplay').textContent = playerHealth;
+                document.getElementById('reputationDisplay').textContent = playerReputation;
+                document.getElementById('nukoDisplay').textContent = nukoFollowing ? '1' : '0';
+            }
+            
+            function moveNPCs() {
+                villagers.forEach(v => {
+                    v.walkTimer++;
+                    if (v.walkTimer > 150) {
+                        v.walkTimer = 0;
+                        v.targetX = v.homeX + (Math.random() - 0.5) * 200;
+                        v.targetY = v.homeY + (Math.random() - 0.5) * 150;
+                    }
+                    if (v.targetX) {
+                        v.x += (v.targetX - v.x) * 0.02;
+                        v.y += (v.targetY - v.y) * 0.02;
+                    }
+                });
+                
+                merchants.forEach(m => {
+                    if (Math.random() < 0.005) {
+                        m.targetX = MARKET.x + 100 + Math.random() * 500;
+                        m.targetY = MARKET.y + 100 + Math.random() * 300;
+                    }
+                    if (m.targetX) {
+                        m.x += (m.targetX - m.x) * 0.02;
+                        m.y += (m.targetY - m.y) * 0.02;
+                    }
+                });
+                
+                crew.forEach(c => {
+                    if (Math.random() < 0.01) {
+                        if (Math.random() < 0.3) {
+                            c.targetX = MARKET.x + 200 + Math.random() * 300;
+                            c.targetY = MARKET.y + 200 + Math.random() * 200;
+                        } else {
+                            c.targetX = c.homeX + (Math.random() - 0.5) * 150;
+                            c.targetY = c.homeY + (Math.random() - 0.5) * 120;
+                        }
+                    }
+                    if (c.targetX) {
+                        c.x += (c.targetX - c.x) * 0.02;
+                        c.y += (c.targetY - c.y) * 0.02;
+                    }
+                });
+                
+                if (nukoFollowing) {
+                    nuko.x += (player.x - nuko.x) * 0.03;
+                    nuko.y += (player.y - nuko.y) * 0.03;
+                    
+                    if (Math.random() < 0.0005 && playerMoney > 0) {
+                        playerMoney--;
+                        nuko.stolenToday++;
+                        showDialog('🐱 Нуко-вор!', 'Нуко украл 1 монету! Всего украдено: ' + nuko.stolenToday);
+                    }
+                } else {
+                    if (Math.random() < 0.01) {
+                        nuko.targetX = 1500 + (Math.random() - 0.5) * 400;
+                        nuko.targetY = 800 + (Math.random() - 0.5) * 300;
+                    }
+                    if (nuko.targetX) {
+                        nuko.x += (nuko.targetX - nuko.x) * 0.02;
+                        nuko.y += (nuko.targetY - nuko.y) * 0.02;
+                    }
+                }
+            }
+            
+            function updatePirates() {
+                let playerInZone = player.x > PIRATE_ZONE.x && player.x < PIRATE_ZONE.x + PIRATE_ZONE.width &&
+                                  player.y > PIRATE_ZONE.y && player.y < PIRATE_ZONE.y + PIRATE_ZONE.height;
+                
+                pirates.forEach(pirate => {
+                    if (pirate.health <= 0) return;
+                    
+                    if (playerInZone) {
+                        pirate.x += (player.x - pirate.x) * 0.02;
+                        pirate.y += (player.y - pirate.y) * 0.02;
+                        
+                        let dx = player.x - pirate.x;
+                        let dy = player.y - pirate.y;
+                        if (Math.sqrt(dx*dx + dy*dy) < 40 && Math.random() < 0.02) {
+                            playerHealth = Math.max(0, playerHealth - 5);
+                            let stolen = Math.min(10, playerCargo.spices);
+                            playerCargo.spices -= stolen;
+                            showDialog('🏴‍☠️ Пираты!', `Они украли ${stolen} специй!`);
+                            if (playerHealth <= 0) {
+                                showDialog('💀 ВЫ УМЕРЛИ', 'Игра перезагружается...');
+                                setTimeout(() => loadGame(), 2000);
+                            }
+                            updateHUD();
+                        }
+                    } else {
+                        pirate.x += (pirate.homeX - pirate.x) * 0.01;
+                        pirate.y += (pirate.homeY - pirate.y) * 0.01;
+                    }
+                });
+            }
+            
+            // Цикл дня и ночи
+            let timeOfDay = 'day';
+            let timeCycle = 0;
+            let nightIntensity = 0;
+            const CYCLE_LENGTH = 1800;
+            
+            function updateTimeOfDay() {
+                timeCycle++;
+                if (timeCycle >= CYCLE_LENGTH) {
+                    timeCycle = 0;
+                    timeOfDay = timeOfDay === 'day' ? 'night' : 'day';
+                }
+                
+                if (timeOfDay === 'day') {
+                    nightIntensity = Math.max(0, nightIntensity - 0.01);
+                } else {
+                    nightIntensity = Math.min(0.6, nightIntensity + 0.01);
+                }
+                
+                document.getElementById('timeIndicator').textContent = nightIntensity < 0.3 ? '☀️ ДЕНЬ' : '🌙 НОЧЬ';
+            }
+            
+            // Частицы
+            function updateParticles() {
+                particles = particles.filter(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.life -= 1;
+                    return p.life > 0;
+                });
+            }
+            
+            // ========== УПРАВЛЕНИЕ ==========
+            document.addEventListener('keydown', (e) => {
+                if (!screen4.classList.contains('visible') || controlMode !== 'keyboard') return;
+                
+                const key = e.key.toLowerCase();
+                if (key === 'w') player.targetY -= player.speed;
+                if (key === 's') player.targetY += player.speed;
+                if (key === 'a') player.targetX -= player.speed;
+                if (key === 'd') player.targetX += player.speed;
+                if (key === 'c') {
+                    player.targetX = PORT.dockX;
+                    player.targetY = PORT.dockY;
+                }
+                if (key === 'i') {
+                    inventoryModal.classList.add('visible');
+                    updateInventoryUI();
+                }
+                if (key === 'm') {
+                    missionsModal.classList.add('visible');
+                    renderMissions();
+                }
+                if (key === 'e') {
+                    let allNPCs = [...villagers, ...merchants, ...crew, nuko, ...pirates];
+                    let npc = allNPCs.find(n => {
+                        let dx = player.x - n.x;
+                        let dy = player.y - n.y;
+                        return Math.sqrt(dx*dx + dy*dy) < 50;
+                    });
+                    
+                    if (npc) {
+                        if (npc.id === 'nuko') {
+                            nukoFollowing = !nukoFollowing;
+                            showDialog('🐱 Нуко', nukoFollowing ? 'Нуко идет за тобой (удача +5%)' : 'Нуко уходит...');
+                            
+                            if (activeMission) {
+                                let mission = missions.find(m => m.id === activeMission);
+                                if (mission && mission.type === 'nuko') {
+                                    mission.progress++;
+                                }
+                            }
+                        } else if (pirates.includes(npc) && npc.health > 0) {
+                            showDialog('⚠️ Пират', npc.dialog);
+                        } else {
+                            showDialog(`💬 ${npc.name}`, npc.dialog);
+                            
+                            if (activeMission) {
+                                let mission = missions.find(m => m.id === activeMission);
+                                if (mission && mission.type === 'talk') {
+                                    if (!mission.talked[npc.id]) {
+                                        mission.talked[npc.id] = true;
+                                        mission.progress++;
+                                    }
+                                }
+                            }
+                        }
+                    } else if (player.x > MARKET.x && player.x < MARKET.x + MARKET.width &&
+                               player.y > MARKET.y && player.y < MARKET.y + MARKET.height) {
+                        tradeModal.classList.add('visible');
+                        updateTradeUI();
+                    }
+                }
+                
+                player.targetX = Math.max(WORLD.minX + 20, Math.min(WORLD.maxX - 20, player.targetX));
+                player.targetY = Math.max(WORLD.minY + 20, Math.min(WORLD.maxY - 20, player.targetY));
+            });
+            
+            // Мышь
+            let mouseXPos = 0, mouseYPos = 0;
+            canvas.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                mouseXPos = (e.clientX - rect.left) * (canvas.width / rect.width);
+                mouseYPos = (e.clientY - rect.top) * (canvas.height / rect.height);
+            });
+            
+            // Телефонный режим
+            wrapper.addEventListener('click', (e) => {
+                if (!screen4.classList.contains('visible') || controlMode !== 'touch') return;
+                
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                
+                let clickX = (e.clientX - rect.left) * scaleX + camera.x;
+                let clickY = (e.clientY - rect.top) * scaleY + camera.y;
+                
+                let allNPCs = [...villagers, ...merchants, ...crew, nuko, ...pirates];
+                let npc = allNPCs.find(n => {
+                    let dx = clickX - n.x;
+                    let dy = clickY - n.y;
+                    return Math.sqrt(dx*dx + dy*dy) < 40;
+                });
+                
+                if (npc) {
+                    if (pirates.includes(npc) && npc.health > 0) {
+                        // Не стреляем, просто диалог
+                        showDialog('⚠️ Пират', npc.dialog);
+                    } else if (npc.id === 'nuko') {
+                        nukoFollowing = !nukoFollowing;
+                        showDialog('🐱 Нуко', nukoFollowing ? 'Нуко идет за тобой' : 'Нуко уходит...');
+                        
+                        if (activeMission) {
+                            let mission = missions.find(m => m.id === activeMission);
+                            if (mission && mission.type === 'nuko') {
+                                mission.progress++;
+                            }
+                        }
+                    } else {
+                        showDialog(`💬 ${npc.name}`, npc.dialog);
+                        
+                        if (activeMission) {
+                            let mission = missions.find(m => m.id === activeMission);
+                            if (mission && mission.type === 'talk') {
+                                if (!mission.talked[npc.id]) {
+                                    mission.talked[npc.id] = true;
+                                    mission.progress++;
+                                }
+                            }
+                        }
+                    }
+                } else if (clickX > MARKET.x && clickX < MARKET.x + MARKET.width &&
+                           clickY > MARKET.y && clickY < MARKET.y + MARKET.height) {
+                    tradeModal.classList.add('visible');
+                    updateTradeUI();
+                } else {
+                    player.targetX = clickX;
+                    player.targetY = clickY;
+                }
+            });
+            
+            // Кнопки
+            auctionBtn.addEventListener('click', () => {
+                auctionModal.classList.add('visible');
+                if (!auction.active) startAuction();
+            });
+            
+            missionsMobileBtn.addEventListener('click', () => {
+                missionsModal.classList.add('visible');
+                renderMissions();
+            });
+            
+            inventoryBtn.addEventListener('click', () => {
+                inventoryModal.classList.add('visible');
+                updateInventoryUI();
+            });
+            
+            document.getElementById('bidBtn').addEventListener('click', placeBid);
+            document.getElementById('passBtn').addEventListener('click', () => {
+                if (auction.active) {
+                    auction.history.push('⏭️ Ты пропустил лот');
+                    auction.active = false;
+                    updateAuctionHistory();
+                }
+            });
+            
+            function showDialog(title, text) {
+                document.getElementById('dialogTitle').textContent = title;
+                document.getElementById('dialogText').textContent = text;
+                dialogModal.classList.add('visible');
+            }
+            
+            // Торговля
+            function updateTradeUI() {
+                document.getElementById('cheeseAmount').textContent = playerCargo.cheese;
+                document.getElementById('meatAmount').textContent = playerCargo.meat;
+                document.getElementById('breadAmount').textContent = playerCargo.bread;
+                document.getElementById('coconutSellAmount').textContent = playerCargo.coconuts || 0;
+                document.getElementById('spiceSellAmount').textContent = playerCargo.spices;
+                
+                document.getElementById('spiceAmount').textContent = playerCargo.spices;
+                document.getElementById('ammoBuyAmount').textContent = playerAmmo;
+                document.getElementById('medkitAmount').textContent = playerCargo.medkits;
+                document.getElementById('coconutBuyAmount').textContent = playerCargo.coconuts || 0;
+                document.getElementById('cheeseBuyAmount').textContent = playerCargo.cheese;
+            }
+            
+            function updateInventoryUI() {
+                document.getElementById('invCheese').textContent = playerCargo.cheese;
+                document.getElementById('invMeat').textContent = playerCargo.meat;
+                document.getElementById('invBread').textContent = playerCargo.bread;
+                document.getElementById('invCoconut').textContent = playerCargo.coconuts || 0;
+                document.getElementById('invSpice').textContent = playerCargo.spices;
+                document.getElementById('invAmmo').textContent = playerAmmo;
+                document.getElementById('invMedkit').textContent = playerCargo.medkits;
+            }
+            
+            // Продажа
+            document.getElementById('sellCheese').addEventListener('click', () => {
+                if (playerCargo.cheese > 0) { playerCargo.cheese--; playerMoney += 10; updateTradeUI(); updateHUD(); updateInventoryUI(); }
+            });
+            document.getElementById('sellMeat').addEventListener('click', () => {
+                if (playerCargo.meat > 0) { playerCargo.meat--; playerMoney += 15; updateTradeUI(); updateHUD(); updateInventoryUI(); }
+            });
+            document.getElementById('sellBread').addEventListener('click', () => {
+                if (playerCargo.bread > 0) { playerCargo.bread--; playerMoney += 5; updateTradeUI(); updateHUD(); updateInventoryUI(); }
+            });
+            document.getElementById('sellCoconut').addEventListener('click', () => {
+                if (playerCargo.coconuts > 0) { playerCargo.coconuts--; playerMoney += 12; updateTradeUI(); updateHUD(); updateInventoryUI(); }
+            });
+            document.getElementById('sellSpice').addEventListener('click', () => {
+                if (playerCargo.spices > 0) { playerCargo.spices--; playerMoney += 8; updateTradeUI(); updateHUD(); updateInventoryUI(); }
+            });
+            
+            // Покупка
+            document.getElementById('buySpice').addEventListener('click', () => {
+                if (playerMoney >= 8) { playerCargo.spices++; playerMoney -= 8; updateTradeUI(); updateHUD(); updateInventoryUI(); }
+            });
+            document.getElementById('buyAmmo').addEventListener('click', () => {
+                if (playerMoney >= 5) { playerAmmo += 10; playerMoney -= 5; updateTradeUI(); updateHUD(); updateInventoryUI(); }
+            });
+            document.getElementById('buyMedkit').addEventListener('click', () => {
+                if (playerMoney >= 20) { playerCargo.medkits++; playerMoney -= 20; updateTradeUI(); updateHUD(); updateInventoryUI(); }
+            });
+            document.getElementById('buyCoconut').addEventListener('click', () => {
+                if (playerMoney >= 10) { playerCargo.coconuts++; playerMoney -= 10; updateTradeUI(); updateHUD(); updateInventoryUI(); }
+            });
+            document.getElementById('buyCheese').addEventListener('click', () => {
+                if (playerMoney >= 8) { playerCargo.cheese++; playerMoney -= 8; updateTradeUI(); updateHUD(); updateInventoryUI(); }
+            });
+            
+            // Спецпредложения
+            document.getElementById('buyMystery').addEventListener('click', () => {
+                if (playerMoney >= 30) {
+                    playerMoney -= 30;
+                    let prize = Math.random();
+                    if (prize < 0.3) { playerCargo.spices += 5; showDialog('🎁 Удача!', 'Ты получил 5 специй!'); }
+                    else if (prize < 0.6) { playerCargo.cheese += 8; showDialog('🎁 Удача!', 'Ты получил 8 сыров!'); }
+                    else { playerCargo.coconuts += 4; showDialog('🎁 Удача!', 'Ты получил 4 кокоса!'); }
+                    updateTradeUI(); updateHUD(); updateInventoryUI();
+                }
+            });
+            
+            document.getElementById('buyBulk').addEventListener('click', () => {
+                if (playerMoney >= 45) { playerMoney -= 45; playerCargo.cheese += 5; updateTradeUI(); updateHUD(); updateInventoryUI(); }
+            });
+            
+            // Миссии
+            function renderMissions() {
+                const list = document.getElementById('missionsList');
+                list.innerHTML = missions.map(m => {
+                    let progress = m.progress;
+                    if (m.type === 'money') progress = playerMoney;
+                    if (m.type === 'reputation') progress = playerReputation;
+                    
+                    return `
+                    <div class="mission-card ${m.status}">
+                        <div class="mission-title">${m.title}</div>
+                        <div class="mission-desc">${m.desc}</div>
+                        <div class="mission-reward">🏆 ${m.reward} монет</div>
+                        ${m.status === 'available' ? '<button class="mission-btn" data-id="' + m.id + '">ВЗЯТЬ МИССИЮ</button>' : ''}
+                        ${m.status === 'active' ? '<div>Прогресс: ' + progress + '/' + m.target + '</div>' : ''}
+                    </div>
+                `}).join('');
+                
+                document.querySelectorAll('.mission-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        let id = parseInt(e.target.dataset.id);
+                        let mission = missions.find(m => m.id === id);
+                        if (mission) {
+                            mission.status = 'active';
+                            if (mission.type === 'talk') mission.talked = {};
+                            if (mission.type === 'sell') mission.progress = 0;
+                            if (mission.type === 'auction') mission.progress = auctionWins;
+                            activeMission = id;
+                            missionsModal.classList.remove('visible');
+                        }
+                    });
+                });
+            }
+            
+            // ========== ДВИЖЕНИЕ ==========
+            function movePlayer() {
+                player.x += (player.targetX - player.x) * 0.1;
+                player.y += (player.targetY - player.y) * 0.1;
+                
+                camera.x = player.x - camera.width/2;
+                camera.y = player.y - camera.height/2;
+                camera.x = Math.max(0, Math.min(WORLD.maxX - camera.width, camera.x));
+                camera.y = Math.max(0, Math.min(WORLD.maxY - camera.height, camera.y));
+            }
+            
+            // ========== РИСОВАНИЕ ==========
+            function drawGame() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.save();
+                ctx.translate(-camera.x, -camera.y);
+                
+                // Море
+                ctx.fillStyle = '#1E6F9F';
+                ctx.fillRect(0, 0, WORLD.maxX, WORLD.maxY);
+                
+                // Остров
+                ctx.fillStyle = ISLAND.color;
+                ctx.shadowColor = 'rgba(0,100,0,0.5)';
+                ctx.shadowBlur = 30;
+                ctx.beginPath();
+                ctx.ellipse(ISLAND.x + ISLAND.width/2, ISLAND.y + ISLAND.height/2, ISLAND.width/2, ISLAND.height/2, 0, 0, Math.PI*2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                
+                // Порт
+                ctx.fillStyle = PORT.color;
+                ctx.fillRect(PORT.x, PORT.y, PORT.width, PORT.height);
+                
+                // Дорога-мост
+                ctx.strokeStyle = '#8B5A2B';
+                ctx.lineWidth = 30;
+                ctx.beginPath();
+                ctx.moveTo(PORT.dockX, PORT.dockY);
+                ctx.lineTo(PORT.dockX + 100, PORT.dockY + 30);
+                ctx.stroke();
+                
+                // Флаг Нидерландов (вместо корабля)
+                ctx.fillStyle = '#C8102E';
+                ctx.fillRect(DUTCH_FLAG.x, DUTCH_FLAG.y, DUTCH_FLAG.width, DUTCH_FLAG.height/3);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(DUTCH_FLAG.x, DUTCH_FLAG.y + DUTCH_FLAG.height/3, DUTCH_FLAG.width, DUTCH_FLAG.height/3);
+                ctx.fillStyle = '#003DA5';
+                ctx.fillRect(DUTCH_FLAG.x, DUTCH_FLAG.y + 2*DUTCH_FLAG.height/3, DUTCH_FLAG.width, DUTCH_FLAG.height/3);
+                ctx.fillStyle = '#8B4513';
+                ctx.fillRect(DUTCH_FLAG.x - 10, DUTCH_FLAG.y, 10, DUTCH_FLAG.height);
+                
+                // ТОРГОВАЯ ПЛОЩАДЬ (ОГРОМНАЯ)
+                ctx.fillStyle = MARKET.color;
+                ctx.fillRect(MARKET.x, MARKET.y, MARKET.width, MARKET.height);
+                
+                // Палатки
+                tents.forEach(tent => {
+                    ctx.fillStyle = tent.color;
+                    ctx.beginPath();
+                    ctx.moveTo(tent.x, tent.y);
+                    ctx.lineTo(tent.x + 40, tent.y + 30);
+                    ctx.lineTo(tent.x - 40, tent.y + 30);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    ctx.fillStyle = '#8B4513';
+                    ctx.fillRect(tent.x - 5, tent.y + 30, 10, 20);
+                });
+                
+                // Дома
+                houses.forEach(house => {
+                    ctx.fillStyle = house.color;
+                    ctx.fillRect(house.x, house.y, 80, 60);
+                    
+                    ctx.fillStyle = '#8B4513';
+                    ctx.beginPath();
+                    ctx.moveTo(house.x - 10, house.y);
+                    ctx.lineTo(house.x + 90, house.y);
+                    ctx.lineTo(house.x + 40, house.y - 30);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    ctx.fillStyle = '#654321';
+                    ctx.fillRect(house.x + 35, house.y + 30, 15, 30);
+                    
+                    ctx.fillStyle = '#FFD700';
+                    for (let w = 0; w < (house.windows || 2); w++) {
+                        ctx.fillRect(house.x + 10 + w*25, house.y + 15, 10, 10);
+                    }
+                });
+                
+                // Зона пиратов
+                ctx.fillStyle = 'rgba(255,0,0,0.1)';
+                ctx.fillRect(PIRATE_ZONE.x, PIRATE_ZONE.y, PIRATE_ZONE.width, PIRATE_ZONE.height);
+                
+                // Пираты
+                pirates.forEach(p => {
+                    if (p.health <= 0) return;
+                    ctx.fillStyle = '#F44336';
+                    ctx.fillRect(p.x - 15, p.y - 15, 30, 30);
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 14px Arial';
+                    ctx.fillText('🏴‍☠️', p.x - 10, p.y - 25);
+                    ctx.fillText(p.name, p.x - 15, p.y - 40);
+                });
+                
+                // Жители
+                villagers.forEach(v => {
+                    ctx.fillStyle = '#4CAF50';
+                    ctx.fillRect(v.x - 10, v.y - 10, 20, 20);
+                    ctx.fillStyle = 'white';
+                    ctx.font = '12px Arial';
+                    ctx.fillText(v.name, v.x - 15, v.y - 20);
+                });
+                
+                // Торговцы
+                merchants.forEach(m => {
+                    ctx.fillStyle = '#FFC107';
+                    ctx.fillRect(m.x - 12, m.y - 12, 24, 24);
+                    ctx.fillStyle = 'white';
+                    ctx.font = '12px Arial';
+                    ctx.fillText(m.name, m.x - 15, m.y - 25);
+                });
+                
+                // Команда
+                crew.forEach(c => {
+                    ctx.fillStyle = '#2196F3';
+                    ctx.fillRect(c.x - 12, c.y - 12, 24, 24);
+                    ctx.fillStyle = 'white';
+                    ctx.font = '12px Arial';
+                    ctx.fillText(c.name, c.x - 15, c.y - 25);
+                });
+                
+                // Нуко
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(nuko.x - 10, nuko.y - 10, 20, 20);
+                ctx.fillStyle = 'black';
+                ctx.font = 'bold 12px Arial';
+                ctx.fillText('🐱', nuko.x - 5, nuko.y - 15);
+                ctx.fillText('Нуко', nuko.x - 15, nuko.y - 30);
+                
+                // Игрок
+                ctx.fillStyle = '#FFC107';
+                ctx.fillRect(player.x - 18, player.y - 18, 36, 36);
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 20px Arial';
+                ctx.fillText('⚓', player.x - 12, player.y - 30);
+                
+                // Частицы (монетки)
+                particles.forEach(p => {
+                    ctx.fillStyle = `rgba(255,215,0,${p.life/30})`;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 5, 0, Math.PI*2);
+                    ctx.fill();
+                });
+                
+                // Ночь
+                if (nightIntensity > 0) {
+                    ctx.fillStyle = `rgba(0,0,30,${nightIntensity})`;
+                    ctx.fillRect(0, 0, WORLD.maxX, WORLD.maxY);
+                }
+                
+                ctx.restore();
+            }
+            
+            // ========== ИГРОВОЙ ЦИКЛ ==========
+            function gameLoop() {
+                if (screen4.classList.contains('visible')) {
+                    movePlayer();
+                    moveNPCs();
+                    updatePirates();
+                    updateTimeOfDay();
+                    updateParticles();
+                    updateAuction();
+                    updateMissions();
+                    drawGame();
+                    updateHUD();
+                }
+                requestAnimationFrame(gameLoop);
+            }
+            
+            // ========== ЗАПУСК ==========
+            function startGame() {
+                screen3.classList.remove('visible');
+                screen2.classList.add('visible');
+                
+                setTimeout(() => {
+                    screen2.classList.remove('visible');
+                    screenPrologue.classList.add('visible');
+                }, 1500);
+            }
+            
+            playBtn.addEventListener('click', startGame);
+            
+            skipPrologue.addEventListener('click', () => {
+                screenPrologue.classList.remove('visible');
+                screen4.classList.add('visible');
+                
+                loadGame();
+                
+                updateHUD();
+                updateTradeUI();
+            });
+            
+            backToMenuBtn.addEventListener('click', () => {
+                screen4.classList.remove('visible');
+                screen3.classList.add('visible');
+            });
+            
+            charactersBtn.addEventListener('click', () => {
+                charactersModal.classList.add('visible');
+            });
+            
+            settingsBtn.addEventListener('click', () => {
+                settingsModal.classList.add('visible');
+            });
+            
+            exitBtn.addEventListener('click', () => {
+                if (confirm('Покинуть торговую империю?')) window.close();
+            });
+            
+            modeToggle.addEventListener('click', () => {
+                controlMode = controlMode === 'keyboard' ? 'touch' : 'keyboard';
+                modeToggle.textContent = controlMode === 'keyboard' ? '📱 Режим: Компьютер' : '💻 Режим: Телефон';
+                missionsMobileBtn.style.display = controlMode === 'touch' ? 'flex' : 'none';
+            });
+            
+            compassBtn.addEventListener('click', () => {
+                player.targetX = PORT.dockX;
+                player.targetY = PORT.dockY;
+            });
+            
+            missionsMobileBtn.style.display = 'none';
+            
+            gameLoop();
+        })();
+    </script>
+</body>
+</html>
